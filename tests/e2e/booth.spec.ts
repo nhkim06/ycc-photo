@@ -118,12 +118,26 @@ test('landing and frame gallery fit desktop, tablet and mobile viewports', async
   for (const name of ['블랙', '그레이', '화이트', '블루', '핑크']) {
     await expect(colors.getByRole('button', { name: `${name} 선택`, exact: true })).toBeVisible()
   }
+  const frameBounds = () => page.locator('.frame-grid, .frame-card, .frame-card-art .frame-preview').evaluateAll(elements => elements.map(element => {
+    const { x, y, width, height } = element.getBoundingClientRect()
+    return { x, y, width, height }
+  }))
+  const classicBounds = new Map<string, Awaited<ReturnType<typeof frameBounds>>>()
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport)
+    classicBounds.set(viewport.name, await frameBounds())
+  }
+  await page.setViewportSize(viewports[0])
   for (const [name, stage] of [['레트로 컴퓨터', 'computer'], ['크리스마스', 'christmas'], ['와글와글', 'chaos']]) {
     const card = page.locator('.frame-card').filter({ has: page.getByRole('heading', { name, exact: true }) })
     await card.click()
     await expect(card).toHaveAttribute('aria-pressed', 'true')
     await expect(colors).toHaveCount(0)
     await expect(page.getByRole('button', { name: /^(블랙|그레이|화이트|블루|핑크) 선택$/ })).toHaveCount(0)
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport)
+      expect(await frameBounds(), `${name} keeps the classic frame layout at ${viewport.name}`).toEqual(classicBounds.get(viewport.name))
+    }
     await expectPageToFit(page, `frames-${stage}`)
   }
   await page.locator('.frame-card').filter({ has: page.getByRole('heading', { name: '클래식', exact: true }) }).click()

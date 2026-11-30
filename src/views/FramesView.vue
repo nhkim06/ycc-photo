@@ -31,9 +31,11 @@ function next() { void access.open('/camera') }
         <h2>{{ card.name }}</h2>
       </button>
     </div>
+    <div class="color-selector-space">
     <div v-if="selectedFrame.category === 'classic'" class="color-selector">
       <span>클래식 컬러</span>
       <div class="color-swatches"><button v-for="frame in classicFrames" :key="frame.id" :aria-label="`${frame.name} 선택`" :aria-pressed="session.frameId === frame.id" :title="frame.name" :style="{ background: frame.color, color: frame.textColor }" :class="{ chosen: session.frameId === frame.id }" @click="session.setFrame(frame.id)"><Check v-if="session.frameId === frame.id" :size="18" /></button></div>
+    </div>
     </div>
     <div class="page-actions">
       <button class="button button-secondary" @click="router.push('/')">처음으로</button>

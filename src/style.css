@@ -128,6 +128,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .frame-check { position: absolute; top: 10px; right: 10px; height: 25px; width: 25px; display: grid; place-items: center; z-index: 3; background: #fff; color: transparent; border: 1px solid #dae1ee; border-radius: 50%; }
 .selected .frame-check { background: var(--blue); border-color: var(--blue); color: #fff; }
 .frame-card > h2 { flex: 0 0 48px; font-size: 17px; font-weight: 600; display: grid; place-items: center; padding: 6px; }
+.color-selector-space { min-height: 40px; flex-shrink: 0; }
 .color-selector { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 40px; font-size: 14px; flex-shrink: 0; }
 .color-swatches { display: flex; align-items: center; gap: 12px; }
 .color-swatches > button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #dce1e9; border-radius: 50%; }
@@ -303,6 +304,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .frame-card > h2 { flex-basis: 36px; font-size: 14px; }
   .frame-check { width: 21px; height: 21px; top: 7px; right: 7px; }
   .frame-check svg { width: 14px; }
+  .color-selector-space { min-height: 38px; }
   .color-selector { gap: 14px; font-size: 14px; min-height: 38px; }
   .color-swatches { gap: 10px; }
   .color-swatches > button { width: 29px; height: 29px; }
