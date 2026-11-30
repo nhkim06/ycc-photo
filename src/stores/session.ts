@@ -22,7 +22,7 @@ export const useSessionStore = defineStore('session', () => {
   const photos = ref<string[]>([])
   const selectedIndices = ref<number[]>([])
   const filter = ref<PhotoFilter>('original')
-  const consent = ref(false)
+  const started = ref(false)
   const resultBlob = shallowRef<Blob | null>(null)
   const resultUrl = ref<string | null>(null)
   const uploaded = ref<UploadedPhoto | null>(null)
@@ -90,8 +90,8 @@ export const useSessionStore = defineStore('session', () => {
     photos.value = []
     selectedIndices.value = []
     filter.value = 'original'
-    consent.value = false
+    started.value = false
   }
 
-  return { frameId, photos, selectedIndices, filter, consent, resultBlob, resultUrl, uploaded, uploadId, selectedPhotos, selectionComplete, setPhotos, togglePhoto, movePhoto, setFrame, setFilter, setResult, reset }
+  return { frameId, photos, selectedIndices, filter, started, resultBlob, resultUrl, uploaded, uploadId, selectedPhotos, selectionComplete, setPhotos, togglePhoto, movePhoto, setFrame, setFilter, setResult, reset }
 })

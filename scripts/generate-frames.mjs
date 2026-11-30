@@ -37,7 +37,7 @@ for (const [name, color, ink] of classic) {
     <path d="M64 1575H1136" stroke="${ink}" stroke-opacity=".3" stroke-width="2"/>
     ${txt(64, 1674, 99, 'YCC', ink, 'font-weight="900" letter-spacing="-6"')}
     ${txt(290, 1630, 28, 'PHOTO', ink, 'font-weight="700" letter-spacing="8"')}
-    ${txt(290, 1672, 28, 'CLUB', ink, 'font-weight="700" letter-spacing="12"')}
+    ${txt(290, 1672, 28, 'BOOTH', ink, 'font-weight="700" letter-spacing="8"')}
     ${txt(64, 1744, 23, 'A LITTLE MOMENT, A FOREVER MEMORY.', ink, 'letter-spacing="2"')}
     ${bird(925, 1587, 160)}
     ${star(894, 1623, 14, ink)}${star(1120, 1711, 13, ink)}
@@ -81,7 +81,7 @@ await save('christmas', '#154d3d', `
   <path d="M72 1571H1128" stroke="#d7b779" stroke-width="2"/>
   ${txt(73, 1637, 49, 'merry little', '#fff5da', 'font-family="Georgia, serif" font-style="italic"')}
   ${txt(69, 1715, 88, 'memories.', '#fff5da', 'font-family="Georgia, serif" font-weight="700" letter-spacing="-3"')}
-  ${txt(74, 1753, 20, 'YCC PHOTO CLUB  •  WITH LOVE', '#e4c783', 'letter-spacing="3"')}
+  ${txt(74, 1753, 20, 'YCC - Photo Booth  •  WITH LOVE', '#e4c783', 'letter-spacing="3"')}
   ${bird(922, 1561, 175)}
   <path d="M958 1591Q973 1521 1038 1544L1027 1609Z" fill="#d74b49"/><path d="M951 1591Q990 1579 1034 1605" fill="none" stroke="#fff5da" stroke-width="16" stroke-linecap="round"/><circle cx="1040" cy="1545" r="12" fill="#fff5da"/>
   <path d="M843 1657l-20 35h13l-21 32h23v26h13v-26h23l-21-32h13Z" fill="#dfbd73"/>
@@ -102,5 +102,5 @@ await save('chaos', '#c7ff48', `
   <g transform="translate(667 1630) rotate(9)"><ellipse rx="142" ry="58" fill="#fc73ca" stroke="#30185c" stroke-width="4"/>${txt(0, -6, 30, '100%', '#30185c', 'text-anchor="middle" font-weight="900"')}${txt(0, 30, 30, 'CUTE ERROR', '#30185c', 'text-anchor="middle" font-weight="900"')}</g>
   ${bird(943, 1555, 163)}
   ${star(1137, 1600, 26, '#fc73ca', 19)}${star(911, 1725, 22, '#a993ff')}
-  ${txt(524, 1730, 20, 'YCC PHOTO CLUB', '#ffffff', 'font-weight="700" letter-spacing="3"')}
+  ${txt(524, 1730, 20, 'YCC - Photo Booth', '#ffffff', 'font-weight="700" letter-spacing="3"')}
 `)

@@ -18,7 +18,7 @@ export const router = createRouter({
 })
 router.beforeEach(to => {
   const session = useSessionStore()
-  if (to.meta.session && !session.consent) return '/'
+  if (to.meta.session && !session.started) return '/'
   if (to.meta.photos && !session.photos.length) return '/'
   if (to.meta.selected && !session.selectionComplete) return session.photos.length ? '/select' : '/'
   if (to.meta.result && !session.resultBlob) return '/'

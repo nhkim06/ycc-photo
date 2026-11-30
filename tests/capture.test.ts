@@ -101,7 +101,8 @@ describe('session privacy and photo order', () => {
   it('releases the result URL on an edit and clears private state on reset', () => {
     const session = useSessionStore()
     const revoke = vi.spyOn(URL, 'revokeObjectURL')
-    session.consent = true
+    expect(session.started).toBe(false)
+    session.started = true
     session.setPhotos(['a', 'b', 'c', 'd'])
     for (const index of [0, 1, 2, 3]) session.togglePhoto(index)
     session.setResult(new Blob(['pixels'], { type: 'image/png' }))
@@ -117,7 +118,7 @@ describe('session privacy and photo order', () => {
     session.reset()
     expect(session.photos).toEqual([])
     expect(session.selectedIndices).toEqual([])
-    expect(session.consent).toBe(false)
+    expect(session.started).toBe(false)
     expect(session.filter).toBe('original')
     expect(session.frameId).toBe('classic-blue')
     revoke.mockRestore()

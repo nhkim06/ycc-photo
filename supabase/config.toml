@@ -1,6 +1,6 @@
 project_id = "ycc-photo"
 
 # pg_cron authenticates using x-cleanup-secret instead of an end-user JWT.
-# The handler validates this secret before accessing service-role storage.
+# The handler validates this secret before using a server-only Supabase Secret Key.
 [functions.cleanup-photos]
 verify_jwt = false

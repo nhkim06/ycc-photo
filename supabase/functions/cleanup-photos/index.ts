@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { edgeSecretKey } from '../_shared/secretKey.ts'
 
 /** Called by pg_cron every five minutes. No photo bodies or capabilities are logged. */
 Deno.serve(async (request: Request) => {
@@ -20,10 +21,10 @@ Deno.serve(async (request: Request) => {
   if (difference !== 0) return respond({ error: 'Unauthorized' }, 401)
 
   const url = Deno.env.get('SUPABASE_URL')
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const key = edgeSecretKey(name => Deno.env.get(name))
   if (!url || !key) return respond({ error: 'Cleanup not configured' }, 503)
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
-  const bucket = Deno.env.get('SUPABASE_PHOTO_BUCKET') || 'ycc-photos'
+  const bucket = Deno.env.get('YCC_PHOTO_BUCKET') || 'ycc-photos'
   const now = new Date().toISOString()
   const stale = new Date(Date.now() - 30 * 60 * 1000).toISOString()
   let deleted = 0

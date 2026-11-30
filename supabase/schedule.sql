@@ -8,8 +8,8 @@ create extension if not exists pg_net with schema extensions;
 create extension if not exists supabase_vault with schema vault;
 
 -- Run these two statements once; for rotation use vault.update_secret(id, new_value).
-select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co', 'ycc_project_url', 'YCC cleanup project URL');
-select vault.create_secret('REPLACE_WITH_THE_EDGE_FUNCTION_CLEANUP_SECRET', 'ycc_cleanup_secret', 'YCC cleanup request secret');
+select vault.create_secret('https://dfyndksihiovzkvmxqge.supabase.co', 'ycc_project_url', 'YCC cleanup project URL');
+select vault.create_secret('J_nH1_Bf7RqTZ70pnKSblc-ysiwgDFkBkwh6c9PCp3PXDHOpdxTU20FclspemKQw', 'ycc_cleanup_secret', 'YCC cleanup request secret');
 
 -- Re-running schedule creation does not duplicate the job.
 select cron.unschedule(jobid) from cron.job where jobname = 'ycc-delete-expired-photos';
