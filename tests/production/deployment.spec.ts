@@ -24,10 +24,12 @@ test('an open booth finishes capture and saving even when deployment assets beco
     expect(asset.type).toMatch(asset.resource === 'script' ? /javascript/ : /text\/css/)
   }
   await page.getByRole('button', { name: '촬영 시작하기' }).click()
+  await page.clock.install()
   await page.getByRole('button', { name: '이 프레임으로 촬영하기' }).click()
   const video = page.getByLabel('좌우 반전된 실시간 카메라 화면')
   await expect(video).toBeVisible()
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2)
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 50))
 
   // A new deployment can remove the old hashed assets while this tab stays open.
   // No route transition may request JavaScript or CSS after the booth has loaded.
@@ -38,8 +40,7 @@ test('an open booth finishes capture and saving even when deployment assets beco
       await route.fulfill({ status: 404, contentType: 'text/plain', body: 'NOT_FOUND' })
     } else await route.fallback()
   })
-  await page.clock.install()
-  await page.getByRole('button', { name: '촬영 시작', exact: true }).click()
+  await expect(page.locator('.camera-countdown')).toHaveText(String(BOOTH_CONFIG.countdownSeconds))
   await page.clock.runFor(BOOTH_CONFIG.captureCount * (BOOTH_CONFIG.countdownSeconds * 1000 + 340) + 100)
   await page.clock.resume()
   await expect(page).toHaveURL('/select')

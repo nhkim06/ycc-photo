@@ -43,15 +43,20 @@ function back() {
 
 async function reconnect() {
   cancel()
-  await connect()
+  await connectAndStart()
 }
 
-onMounted(() => { void connect() })
+async function connectAndStart() {
+  await connect()
+  if (isReady.value && !captureComplete.value) void start()
+}
+
+onMounted(() => { void connectAndStart() })
 </script>
 
 <template>
   <main class="step-page camera-page">
-    <StepHeading eyebrow="STEP 02" title="우리답게 찍어요" :description="`${BOOTH_CONFIG.countdownSeconds}초마다 한 컷씩, 총 ${BOOTH_CONFIG.captureCount}장을 촬영해요.`" />
+    <StepHeading eyebrow="STEP 02" title="우리답게 찍어요" :description="`카메라가 연결되면 ${BOOTH_CONFIG.countdownSeconds}초 후 자동으로 촬영해요. 총 ${BOOTH_CONFIG.captureCount}장을 찍어요.`" />
 
     <div class="camera-layout">
       <section class="camera-main" aria-label="사진 촬영">
