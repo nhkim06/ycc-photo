@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Camera, CameraOff, Check, LoaderCircle, RefreshCw, Square } from 'lucide-vue-next'
 import StepHeading from '../components/StepHeading.vue'
@@ -10,14 +10,30 @@ import { BOOTH_CONFIG } from '../configs/booth'
 
 const router = useRouter()
 const session = useSessionStore()
+const captureComplete = ref(false)
+const openingSelection = ref(false)
+const navigationError = ref('')
 const { videoRef, isReady, isConnecting, error: cameraError, connect, stop, capture } = useCamera()
 const { isCapturing, countdown, capturedCount, flash, photos, error: captureError, start, cancel } = useCapture(capture, (capturedPhotos) => {
   session.setPhotos(capturedPhotos)
+  captureComplete.value = true
   stop()
-  void router.push('/select')
+  void openSelection()
 })
-const error = computed(() => cameraError.value ?? captureError.value)
+const error = computed(() => navigationError.value || cameraError.value || captureError.value)
 const currentShot = computed(() => Math.min(capturedCount.value + 1, BOOTH_CONFIG.captureCount))
+
+async function openSelection() {
+  if (openingSelection.value || !session.photos.length) return
+  openingSelection.value = true
+  navigationError.value = ''
+  try {
+    const failure = await router.push('/select')
+    if (failure) throw new Error('Navigation did not complete')
+  } catch {
+    navigationError.value = '사진 선택 화면을 열지 못했어요. 촬영한 사진은 유지돼요. 다시 시도해 주세요.'
+  } finally { openingSelection.value = false }
+}
 
 function back() {
   cancel()
@@ -43,11 +59,12 @@ onMounted(() => { void connect() })
           <div class="camera-feed" :aria-busy="isConnecting">
             <video ref="videoRef" v-show="isReady" class="camera-video" autoplay muted playsinline aria-label="좌우 반전된 실시간 카메라 화면"></video>
             <div v-if="!isReady" class="camera-placeholder">
-              <LoaderCircle v-if="isConnecting" class="spin" :size="42" />
+              <Check v-if="captureComplete" :size="42" />
+              <LoaderCircle v-else-if="isConnecting" class="spin" :size="42" />
               <CameraOff v-else-if="error" :size="42" />
               <Camera v-else :size="42" />
-              <h2>{{ isConnecting ? '카메라를 연결하고 있어요' : '카메라를 확인해 주세요' }}</h2>
-              <p>{{ isConnecting ? '브라우저에 권한 요청이 나타나면 허용을 눌러 주세요.' : '웹캠 연결과 브라우저의 카메라 권한을 확인해 주세요.' }}</p>
+              <h2>{{ captureComplete ? `${BOOTH_CONFIG.captureCount}장 촬영 완료` : isConnecting ? '카메라를 연결하고 있어요' : '카메라를 확인해 주세요' }}</h2>
+              <p>{{ captureComplete ? '촬영한 사진으로 다음 단계를 준비하고 있어요.' : isConnecting ? '브라우저에 권한 요청이 나타나면 허용을 눌러 주세요.' : '웹캠 연결과 브라우저의 카메라 권한을 확인해 주세요.' }}</p>
             </div>
             <div v-if="isReady" class="camera-corner top-left" aria-hidden="true"></div>
             <div v-if="isReady" class="camera-corner top-right" aria-hidden="true"></div>
@@ -75,8 +92,9 @@ onMounted(() => { void connect() })
       <aside class="camera-sidebar">
         <div class="shot-progress" aria-live="polite"><strong>{{ capturedCount }}</strong><span>/ {{ BOOTH_CONFIG.captureCount }} 촬영</span></div>
         <p v-if="error" class="error-message" role="alert">{{ error }}</p>
-        <button v-if="error && !isConnecting" class="button button-secondary" @click="reconnect"><RefreshCw :size="18" />카메라 다시 연결</button>
-        <button v-if="!isCapturing" class="button button-primary capture-button" :disabled="!isReady || isConnecting" @click="start"><Camera :size="21" />{{ isConnecting ? '카메라 연결 중' : '촬영 시작' }}</button>
+        <button v-if="error && !captureComplete && !isConnecting" class="button button-secondary" @click="reconnect"><RefreshCw :size="18" />카메라 다시 연결</button>
+        <button v-if="captureComplete" class="button button-primary capture-button" :disabled="openingSelection" @click="openSelection"><LoaderCircle v-if="openingSelection" class="spin" :size="21" /><RefreshCw v-else :size="21" />{{ openingSelection ? '사진 선택 화면 여는 중' : '사진 선택으로 이동' }}</button>
+        <button v-else-if="!isCapturing" class="button button-primary capture-button" :disabled="!isReady || isConnecting" @click="start"><Camera :size="21" />{{ isConnecting ? '카메라 연결 중' : '촬영 시작' }}</button>
         <button v-else class="button button-secondary" @click="cancel"><Square :size="18" />촬영 취소</button>
         <button class="text-button" @click="back">프레임 다시 고르기</button>
       </aside>

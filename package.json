@@ -10,8 +10,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vue-tsc --noEmit && tsc -p tsconfig.server.json && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "vitest run --exclude \"tests/e2e/**\"",
+    "test": "vitest run --exclude \"tests/e2e/**\" --exclude \"tests/production/**\"",
     "test:e2e": "playwright test",
+    "test:production": "playwright test --config playwright.production.config.ts",
     "frames:generate": "node scripts/generate-frames.mjs"
   },
   "dependencies": {
