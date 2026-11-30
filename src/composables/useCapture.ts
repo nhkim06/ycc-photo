@@ -13,6 +13,18 @@ export function useCapture(capture: () => string, onComplete: (photos: string[])
   let timer: ReturnType<typeof setTimeout> | undefined
   let releaseWait: (() => void) | undefined
   let audio: AudioContext | null = null
+  let skipRequested = false
+
+  function skipCountdown() {
+    if (!isCapturing.value || countdown.value <= 0 || !releaseWait) return
+    skipRequested = true
+    countdown.value = 0
+    clearTimeout(timer)
+    timer = undefined
+    const resolve = releaseWait
+    releaseWait = undefined
+    resolve()
+  }
 
   function wait(milliseconds: number) {
     return new Promise<void>((resolve) => {
@@ -36,6 +48,7 @@ export function useCapture(capture: () => string, onComplete: (photos: string[])
     capturedCount.value = 0
     flash.value = false
     photos.value = []
+    skipRequested = false
   }
 
   function shutter() {
@@ -78,10 +91,12 @@ export function useCapture(capture: () => string, onComplete: (photos: string[])
     }
     try {
       for (let index = 0; index < BOOTH_CONFIG.captureCount; index += 1) {
+        skipRequested = false
         for (let second = BOOTH_CONFIG.countdownSeconds; second > 0; second -= 1) {
           countdown.value = second
           await wait(1000)
           if (generation !== currentGeneration) return
+          if (skipRequested) break
         }
         countdown.value = 0
         const image = capture()
@@ -115,5 +130,5 @@ export function useCapture(capture: () => string, onComplete: (photos: string[])
     void audio?.close().catch(() => {})
     audio = null
   })
-  return { isCapturing, countdown, capturedCount, flash, photos, error, start, cancel }
+  return { isCapturing, countdown, capturedCount, flash, photos, error, start, cancel, skipCountdown }
 }

@@ -40,6 +40,43 @@ describe('capture sequencing', () => {
     expect(capture.flash.value).toBe(false)
   })
 
+  it('shortens only the current countdown and ignores duplicate skips during the flash', async () => {
+    const take = vi.fn(() => 'photo')
+    const capture = scope.run(() => useCapture(take, vi.fn()))!
+    const running = capture.start()
+    await vi.advanceTimersByTimeAsync(2000)
+    capture.skipCountdown()
+    capture.skipCountdown()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(take).toHaveBeenCalledTimes(1)
+    capture.skipCountdown()
+    await vi.advanceTimersByTimeAsync(340)
+    expect(capture.countdown.value).toBe(BOOTH_CONFIG.countdownSeconds)
+    await vi.advanceTimersByTimeAsync(BOOTH_CONFIG.countdownSeconds * 1000 - 1)
+    expect(take).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(take).toHaveBeenCalledTimes(2)
+    capture.cancel()
+    await running
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('ignores a shortcut after cancellation and starts a fresh full countdown', async () => {
+    const take = vi.fn(() => 'photo')
+    const capture = scope.run(() => useCapture(take, vi.fn()))!
+    const oldRun = capture.start()
+    capture.skipCountdown()
+    capture.cancel()
+    capture.skipCountdown()
+    await oldRun
+    const newRun = capture.start()
+    await vi.advanceTimersByTimeAsync(BOOTH_CONFIG.countdownSeconds * 1000 - 1)
+    expect(take).not.toHaveBeenCalled()
+    capture.cancel()
+    await newRun
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('cancels a pending countdown without capturing or completing', async () => {
     const take = vi.fn(() => 'photo')
     const complete = vi.fn()

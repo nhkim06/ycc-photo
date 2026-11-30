@@ -160,6 +160,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .capture-check { position: absolute; bottom: 4px; right: 4px; background: var(--blue); color: #fff; border-radius: 50%; padding: 2px; }
 .camera-privacy { text-align: center; font-size: 12px; flex-shrink: 0; }
 .camera-sidebar { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.camera-shortcut { text-align: center; word-break: keep-all; }
 .shot-progress { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-bottom: 4px; color: #91a0b7; font-size: 14px; }
 .shot-progress strong { font-family: var(--font-display); font-size: 50px; font-weight: 600; line-height: 1.2; color: var(--blue); }
 
@@ -321,6 +322,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .camera-bottom-bar svg { width: 14px; }
   .camera-sidebar { display: grid; grid-template-columns: 1fr 1.7fr; gap: 10px 16px; align-items: center; }
   .camera-sidebar .shot-progress { grid-column: 1; margin: 0; gap: 6px; font-size: 14px; }
+  .camera-sidebar .camera-shortcut { grid-column: 2; grid-row: 1; font-size: 12px; }
   .shot-progress strong { font-size: 34px; }
   .camera-sidebar .capture-button { grid-column: 2; grid-row: 1; }
   .camera-sidebar .text-button { grid-column: 1 / -1; padding: 3px; min-height: 32px; }

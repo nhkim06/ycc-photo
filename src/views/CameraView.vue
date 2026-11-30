@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Camera, CameraOff, Check, LoaderCircle, RefreshCw } from 'lucide-vue-next'
 import StepHeading from '../components/StepHeading.vue'
@@ -14,7 +14,7 @@ const captureComplete = ref(false)
 const openingSelection = ref(false)
 const navigationError = ref('')
 const { videoRef, isReady, isConnecting, error: cameraError, connect, stop, capture } = useCamera()
-const { isCapturing, countdown, capturedCount, flash, photos, error: captureError, start, cancel } = useCapture(capture, (capturedPhotos) => {
+const { isCapturing, countdown, capturedCount, flash, photos, error: captureError, start, cancel, skipCountdown } = useCapture(capture, (capturedPhotos) => {
   session.setPhotos(capturedPhotos)
   captureComplete.value = true
   stop()
@@ -51,7 +51,20 @@ async function connectAndStart() {
   if (isReady.value && !captureComplete.value) void start()
 }
 
-onMounted(() => { void connectAndStart() })
+function handleSpace(event: KeyboardEvent) {
+  if (event.code !== 'Space' || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
+  if (!isReady.value || !isCapturing.value || countdown.value <= 0) return
+  if (document.querySelector('[role="dialog"]')) return
+  if (event.target instanceof Element && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
+  event.preventDefault()
+  if (!event.repeat) skipCountdown()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleSpace)
+  void connectAndStart()
+})
+onUnmounted(() => window.removeEventListener('keydown', handleSpace))
 </script>
 
 <template>
@@ -96,6 +109,7 @@ onMounted(() => { void connectAndStart() })
 
       <aside class="camera-sidebar">
         <div class="shot-progress" aria-live="polite"><strong>{{ capturedCount }}</strong><span>/ {{ BOOTH_CONFIG.captureCount }} 촬영</span></div>
+        <p v-if="isCapturing" class="muted camera-shortcut">스페이스바를 누르면 바로 촬영해요.</p>
         <p v-if="error" class="error-message" role="alert">{{ error }}</p>
         <button v-if="error && !captureComplete && !isConnecting" class="button button-secondary" @click="reconnect"><RefreshCw :size="18" />카메라 다시 연결</button>
         <button v-if="captureComplete" class="button button-primary capture-button" :disabled="openingSelection" @click="openSelection"><LoaderCircle v-if="openingSelection" class="spin" :size="21" /><RefreshCw v-else :size="21" />{{ openingSelection ? '사진 선택 화면 여는 중' : '사진 선택으로 이동' }}</button>
