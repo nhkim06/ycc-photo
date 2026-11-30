@@ -12,6 +12,13 @@ const slots = [{ x: 64, y: 150 }, { x: 620, y: 150 }, { x: 64, y: 850 }, { x: 62
 const holes = slots.map(({ x, y }) => `<rect x="${x}" y="${y}" width="516" height="670" fill="black"/>`).join('')
 const definitions = `<defs><mask id="cutouts"><rect width="1200" height="1800" fill="white"/>${holes}</mask><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#83aee4" stroke-width="1"/></pattern><pattern id="checks" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fff"/><path d="M0 0h20v20H0zM20 20h20v20H20z" fill="#30185c"/></pattern></defs>`
 const bird = (x, y, width, height = Math.round(width * 1.052)) => `<image href="${mascot}" x="${x}" y="${y}" width="${width}" height="${height}"/>`
+// Keep the hat anchored to the mascot's head when the whole sticker moves/scales.
+const christmasBird = (x, y, width) => `<g transform="translate(${x} ${y}) scale(${width / 175})">
+  ${bird(0, 0, 175)}
+  <path d="M48 33Q59 -21 127 -13Q133 -12 135 -7L125 45Q84 29 48 33Z" fill="#d74b49"/>
+  <path d="M47 33Q89 26 131 43" fill="none" stroke="#fff5da" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="137" cy="-9" r="10" fill="#fff5da"/>
+</g>`
 const txt = (x, y, size, content, fill, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${extra}>${content}</text>`
 const star = (x, y, r, color, rotation = 0) => `<path d="M0 ${-r}L${r * .27} ${-r * .27}L${r} 0L${r * .27} ${r * .27}L0 ${r}L${-r * .27} ${r * .27}L${-r} 0L${-r * .27} ${-r * .27}Z" fill="${color}" transform="translate(${x} ${y}) rotate(${rotation})"/>`
 const snow = (x, y, r, color) => `<g transform="translate(${x} ${y})" stroke="${color}" stroke-width="3" stroke-linecap="round">${[0, 60, 120].map(a => `<path d="M${-r} 0H${r}" transform="rotate(${a})"/>`).join('')}</g>`
@@ -82,8 +89,7 @@ await save('christmas', '#154d3d', `
   ${txt(73, 1637, 49, 'merry little', '#fff5da', 'font-family="Georgia, serif" font-style="italic"')}
   ${txt(69, 1715, 88, 'memories.', '#fff5da', 'font-family="Georgia, serif" font-weight="700" letter-spacing="-3"')}
   ${txt(74, 1753, 20, 'YCC - Photo Booth  •  WITH LOVE', '#e4c783', 'letter-spacing="3"')}
-  ${bird(922, 1561, 175)}
-  <path d="M958 1591Q973 1521 1038 1544L1027 1609Z" fill="#d74b49"/><path d="M951 1591Q990 1579 1034 1605" fill="none" stroke="#fff5da" stroke-width="16" stroke-linecap="round"/><circle cx="1040" cy="1545" r="12" fill="#fff5da"/>
+  ${christmasBird(922, 1561, 175)}
   <path d="M843 1657l-20 35h13l-21 32h23v26h13v-26h23l-21-32h13Z" fill="#dfbd73"/>
 `)
 
