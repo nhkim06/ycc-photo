@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Camera, CameraOff, Check, LoaderCircle, RefreshCw, Square } from 'lucide-vue-next'
+import { Camera, CameraOff, Check, LoaderCircle, RefreshCw } from 'lucide-vue-next'
 import StepHeading from '../components/StepHeading.vue'
 import { useCamera } from '../composables/useCamera'
 import { useCapture } from '../composables/useCapture'
@@ -100,7 +100,6 @@ onMounted(() => { void connectAndStart() })
         <button v-if="error && !captureComplete && !isConnecting" class="button button-secondary" @click="reconnect"><RefreshCw :size="18" />카메라 다시 연결</button>
         <button v-if="captureComplete" class="button button-primary capture-button" :disabled="openingSelection" @click="openSelection"><LoaderCircle v-if="openingSelection" class="spin" :size="21" /><RefreshCw v-else :size="21" />{{ openingSelection ? '사진 선택 화면 여는 중' : '사진 선택으로 이동' }}</button>
         <button v-else-if="!isCapturing" class="button button-primary capture-button" :disabled="!isReady || isConnecting" @click="start"><Camera :size="21" />{{ isConnecting ? '카메라 연결 중' : '촬영 시작' }}</button>
-        <button v-else class="button button-secondary" @click="cancel"><Square :size="18" />촬영 취소</button>
         <button class="text-button" @click="back">프레임 다시 고르기</button>
       </aside>
     </div>
